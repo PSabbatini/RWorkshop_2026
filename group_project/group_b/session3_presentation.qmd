@@ -1,0 +1,312 @@
+---
+title: "The Vaginal Immune Environment Across the Menstrual Cycle"
+subtitle: "Immune cells, cytokines, birth control & PCOS"
+author: "Group B"
+format:
+  revealjs:
+    theme: simple
+    transition: none
+    slide-number: true
+    code-fold: true
+    embed-resources: true
+  pptx:
+    slide-number: true
+editor: source
+execute:
+  warning: false
+  message: false
+---
+
+```{=html}
+<style>
+  .reveal .slides section img {
+    max-width: 100%;
+    max-height: 78vh;
+    object-fit: contain;
+  }
+  .reveal .slides section .footer {
+    font-size: 0.5em;
+    text-align: center;
+    color: #555;
+    margin-top: 0.2em;
+    line-height: 1.3;
+    width: 100%;
+  }
+  .reveal .slides section > h2 {
+    font-size: 1.0em;
+    margin-bottom: 0.2em;
+  }
+  .reveal .slides section blockquote {
+    font-size: 0.8em;
+  }
+  .reveal .slides section .cell {
+    max-width: 100%;
+  }
+  .reveal .slides section .cell-output-display {
+    max-width: 100%;
+    max-height: 78vh;
+  }
+  .reveal .slides section p > img {
+    max-height: 75vh;
+  }
+</style>
+```
+
+
+```{r setup, include=FALSE}
+library(tidyverse)
+library(gtsummary)
+library(ggpubr)
+library(broom)
+
+sample_ids <- read_csv("../../data/group_b_menstruation/00_sample_ids_period.csv")
+metadata   <- read_csv("../../data/group_b_menstruation/01_participant_metadata_period.csv")
+luminex    <- read_csv("../../data/group_b_menstruation/02_luminex_period.csv")
+flow       <- read_csv("../../data/group_b_menstruation/03_flow_cytometry_period.csv")
+
+# Build the joined datasets once
+cyto_full <- luminex |>
+  left_join(sample_ids, by = "sample_id") |>
+  left_join(metadata |> select(pid, pcos_status, age), by = "pid") |>
+  mutate(time_point = fct_relevel(time_point,
+                                  "onset", "week_post", "week_prior", "end_bleeding"))
+
+flow_full <- flow |>
+  left_join(sample_ids, by = "sample_id") |>
+  left_join(metadata |> select(pid, pcos_status, age), by = "pid") |>
+  mutate(time_point = fct_relevel(time_point,
+                                  "onset", "week_post", "week_prior", "end_bleeding"))
+
+flow_long <- flow_full |>
+  pivot_longer(
+    cols = c(live_cd19_negative, neutrophils, cd45_positive,
+             cd4_t_cells, cd8_t_cells),
+    names_to = "cell_type",
+    values_to = "count"
+  )
+```
+
+
+## Our Research Question
+
+> How do immune cell populations and inflammatory cytokines change across the menstrual cycle, and are these patterns affected by hormonal birth control and/or PCOS status?
+
+<br>
+
+**The data:** 27 participants, 108 samples across 4 menstrual phases, 8 cytokines, 9 immune cell types
+
+---
+
+## Who Are the Participants?
+
+```{r}
+#| code-fold: true
+#| fig-width: 10
+#| fig-height: 7
+metadata |>
+  select(-pid, -sex) |>
+  tbl_summary(
+    by = arm,
+    statistic = list(age ~ "{mean} ({sd})")
+  ) |>
+  add_p(test = list(age ~ "t.test")) |>
+  add_overall() |>
+  bold_labels() |>
+  modify_header(label ~ "**Characteristic**")
+```
+
+::: {.footer}
+**Take-home:** 27 participants — 15 BC, 12 no BC. Age and PCOS balanced between arms.
+:::
+
+---
+
+## Cytokines Across the Cycle — by Birth Control
+
+```{r}
+#| code-fold: true
+#| fig-width: 15
+#| fig-height: 9
+cyto_full |>
+  filter(cytokine %in% c("IL-1a", "IL-6", "TNFa", "MIG", "IP-10", "MIP-3a")) |>
+  ggplot(aes(x = time_point, y = log10(conc + 1), fill = arm)) +
+    geom_boxplot(alpha = 0.6, outlier.colour = "darkred", outlier.size = 0.6,
+                 position = position_dodge(width = 0.8)) +
+    facet_wrap(~ cytokine, scales = "free_y", ncol = 3) +
+    stat_compare_means(method = "wilcox.test", label.x = 1.3,
+                       aes(label = ..p.signif..), size = 4) +
+    labs(x = "Menstrual phase", y = "log₁₀ Concentration", fill = "Birth control") +
+    theme_minimal(base_size = 14) +
+    theme(axis.text.x = element_text(angle = 25, hjust = 1))
+```
+
+::: {.footer}
+**Take-home:** MIG and IP-10 show the strongest birth control differences, especially at onset and week_post.
+:::
+
+---
+
+## Cytokines Across the Cycle — by PCOS
+
+```{r}
+#| code-fold: true
+#| fig-width: 15
+#| fig-height: 9
+cyto_full |>
+  filter(cytokine %in% c("IL-1a", "IL-6", "TNFa", "MIG", "IP-10", "MIP-3a")) |>
+  ggplot(aes(x = time_point, y = log10(conc + 1), fill = pcos_status)) +
+    geom_boxplot(alpha = 0.6, outlier.colour = "darkred", outlier.size = 0.6,
+                 position = position_dodge(width = 0.8)) +
+    facet_wrap(~ cytokine, scales = "free_y", ncol = 3) +
+    stat_compare_means(method = "wilcox.test", label.x = 1.3,
+                       aes(label = ..p.signif..), size = 4) +
+    labs(x = "Menstrual phase", y = "log₁₀ Concentration", fill = "PCOS") +
+    theme_minimal(base_size = 14) +
+    theme(axis.text.x = element_text(angle = 25, hjust = 1))
+```
+
+::: {.footer}
+**Take-home:** Cytokine differences by PCOS are subtler than by birth control — TNFa and MIP-3a show the most separation.
+:::
+
+---
+
+## Immune Cells Across the Cycle — by Birth Control
+
+```{r}
+#| code-fold: true
+#| fig-width: 15
+#| fig-height: 9
+ggplot(flow_long, aes(x = time_point, y = count, fill = arm)) +
+    geom_boxplot(alpha = 0.6, outlier.colour = "darkred", outlier.size = 0.6,
+                 position = position_dodge(width = 0.8)) +
+    facet_wrap(~ cell_type, scales = "free_y", ncol = 3) +
+    stat_compare_means(method = "wilcox.test", label.x = 1.3,
+                       aes(label = ..p.signif..), size = 4) +
+    labs(x = "Menstrual phase", y = "Cell count", fill = "Birth control") +
+    theme_minimal(base_size = 14) +
+    theme(axis.text.x = element_text(angle = 25, hjust = 1))
+```
+
+::: {.footer}
+**Take-home:** CD45+ immune cells and neutrophils are elevated in BC users at onset. CD4+ T cells show a mid-cycle dip in both groups.
+:::
+
+---
+
+## Immune Cells Across the Cycle — by PCOS
+
+```{r}
+#| code-fold: true
+#| fig-width: 15
+#| fig-height: 9
+ggplot(flow_long, aes(x = time_point, y = count, fill = pcos_status)) +
+    geom_boxplot(alpha = 0.6, outlier.colour = "darkred", outlier.size = 0.6,
+                 position = position_dodge(width = 0.8)) +
+    facet_wrap(~ cell_type, scales = "free_y", ncol = 3) +
+    stat_compare_means(method = "wilcox.test", label.x = 1.3,
+                       aes(label = ..p.signif..), size = 4) +
+    labs(x = "Menstrual phase", y = "Cell count", fill = "PCOS") +
+    theme_minimal(base_size = 14) +
+    theme(axis.text.x = element_text(angle = 25, hjust = 1))
+```
+
+::: {.footer}
+**Take-home:** Neutrophil counts are consistently higher in PCOS across all phases. CD8+ T cells show a different trajectory at end_bleeding.
+:::
+
+---
+
+## Neutrophil count stratified by pcos status and birthcontrol status
+
+```{r}
+#| code-fold: true
+#| fig-width: 12
+#| fig-height: 8
+flow_full |>
+  filter(time_point == "onset") |>
+  ggboxplot(x = "arm", y = "neutrophils", fill = "arm",
+            palette = "jco", add = "jitter", size = 0.8) +
+  facet_wrap(~ pcos_status) +
+  stat_compare_means(method = "wilcox.test", label.x = 1.3, size = 6) +
+  labs(x = "Birth control arm", y = "Neutrophil count") +
+  theme_minimal(base_size = 16) +
+  theme(legend.position = "none")
+```
+
+::: {.footer}
+**Take-home:** At menstruation onset, BC users have higher neutrophils regardless of PCOS status — suggesting birth control amplifies the inflammatory response.
+:::
+
+---
+
+## Limitations
+
+- **Small sample** — 27 participants; patterns may not generalise
+- **Multiple testing** — many p-values; some significant by chance
+- **Observational** — associations, not causation
+- **Confounding** — PCOS and BC are clinically linked
+
+::: {.footer}
+**Take-home:** These are exploratory findings. They generate hypotheses — they don't prove them.
+:::
+
+---
+
+## Linear Regression: What Predicts Cytokine Levels?
+
+```{r}
+#| code-fold: true
+#| fig-width: 12
+#| fig-height: 7
+# Fit linear models: cytokine ~ BC + PCOS + age for each cytokine
+cytokines_model <- cyto_full |>
+  filter(cytokine %in% c("IL-1a", "IL-6", "TNFa", "MIG", "IP-10", "MIP-3a")) |>
+  group_by(cytokine) |>
+  nest() |>
+  mutate(
+    model = map(data, ~lm(log10(conc + 1) ~ arm + pcos_status + age, data = .x)),
+    tidied = map(model, tidy, conf.int = TRUE)
+  ) |>
+  unnest(tidied) |>
+  filter(term != "(Intercept)") |>
+  mutate(
+    term = case_when(
+      str_detect(term, "arm") ~ "Birth control",
+      str_detect(term, "pcos") ~ "PCOS",
+      TRUE ~ "Age (per year)"
+    )
+  )
+
+ggplot(cytokines_model, aes(x = estimate, y = cytokine, color = term)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "grey60", linewidth = 0.8) +
+  geom_pointrange(aes(xmin = conf.low, xmax = conf.high),
+                  position = position_dodge(width = 0.4), size = 0.7) +
+  labs(x = "Estimated effect (log₁₀ concentration)", y = "Cytokine",
+       color = "Predictor",
+       caption = "Points = estimated effect; bars = 95% confidence interval") +
+  theme_minimal(base_size = 15) +
+  theme(legend.position = "bottom")
+```
+
+::: {.footer}
+**Take-home:** Birth control has the largest positive effect (especially on MIG and IP-10). PCOS and age have smaller, mostly non-significant effects.
+:::
+
+---
+
+## Next Steps
+
+- **Linear modeling** — model BC + PCOS + age together
+- **Multiple-testing correction** — Bonferroni / FDR
+- **Within-person change** — track each person's trajectory
+
+
+::: {.footer}
+**Take-home:** Each next step addresses a specific limitation of this analysis.
+:::
+
+---
+
+## Thank You
+

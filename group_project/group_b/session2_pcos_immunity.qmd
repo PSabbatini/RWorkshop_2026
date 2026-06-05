@@ -1,0 +1,473 @@
+---
+title: "Session 2 — The Vaginal Immune Environment Across the Menstrual Cycle"
+subtitle: "How do immune cells and cytokines change across the cycle, and are these patterns affected by birth control and/or PCOS?"
+format:
+  html:
+    toc: true
+    code-fold: false
+    embed-resources: true
+    css: session2.css
+editor: source
+execute:
+  warning: false
+  message: false
+---
+
+> **Research question:** How do immune cell populations and inflammatory
+> cytokines change across the menstrual cycle, and are these patterns
+> affected by hormonal birth control and/or PCOS status?
+
+This session builds on the data dictionary from Session 1. You'll construct
+a **Table 1** with `gtsummary`, then use **ggplot2** and **ggpubr** to
+visualise how the immune environment shifts across the menstrual cycle and
+whether birth control or PCOS status changes those patterns.
+
+```{r setup, message=FALSE, warning=FALSE}
+library(tidyverse)
+library(gtsummary)
+library(ggpubr)
+
+# ── Load the four tables ──
+sample_ids <- read_csv("../../data/group_b_menstruation/00_sample_ids_period.csv")
+metadata   <- read_csv("../../data/group_b_menstruation/01_participant_metadata_period.csv")
+luminex    <- read_csv("../../data/group_b_menstruation/02_luminex_period.csv")
+flow       <- read_csv("../../data/group_b_menstruation/03_flow_cytometry_period.csv")
+```
+
+---
+
+## Part 1 — Read the plots (no code)
+
+Each finished plot below tackles a piece of the research question. Look at
+each one and write your observations in the editable text boxes.
+
+### Plot 1 — Table 1: Who is in this study?
+
+```{r}
+#| echo: false
+metadata |>
+  select(-pid, -sex) |>
+  tbl_summary(
+    by = arm,
+    statistic = list(age ~ "{mean} ({sd})")
+  ) |>
+  add_p(test = list(age ~ "t.test")) |>
+  add_overall() |>
+  bold_labels() |>
+  modify_header(label ~ "**Characteristic**")
+```
+
+**Answer in plain words (double-click these boxes to edit):**
+
+1. **How many participants** in each arm? Is age balanced?
+
+2. **Look at the PCOS row.** Is PCOS evenly split between birth control and
+   non-birth-control groups? Why does balance matter?
+
+3. **Look at period_product.** Is there a preference for certain products in
+   either group? Could that affect the immune environment?
+
+> **1.**
+> **2.**
+> **3.**
+
+---
+
+### Plot 2 — Cytokines across the cycle, by birth control
+
+Each panel shows one cytokine. The x-axis is **time point** across the
+menstrual cycle. Boxplots are split by **birth control** (colours).
+
+```{r}
+#| echo: false
+#| fig-width: 12
+#| fig-height: 8
+
+cyto_full <- luminex |>
+  left_join(sample_ids, by = "sample_id") |>
+  left_join(metadata |> select(pid, pcos_status), by = "pid")
+
+# Order time points so they appear in a sensible sequence
+cyto_full <- cyto_full |>
+  mutate(time_point = fct_relevel(time_point, "onset", "week_post", "week_prior", "end_bleeding"))
+
+cyto_full |>
+  filter(cytokine %in% c("IL-1a", "IL-6", "TNFa", "MIG", "IP-10", "MIP-3a")) |>
+  ggplot(aes(x = time_point, y = conc, fill = arm)) +
+    geom_boxplot(alpha = 0.6, outlier.colour = "darkred", outlier.size = 0.8,
+                 position = position_dodge(width = 0.8)) +
+    facet_wrap(~ cytokine, scales = "free_y", ncol = 3) +
+    stat_compare_means(method = "wilcox.test", label.x = 1.5,
+                       aes(label = ..p.signif..), size = 3) +
+    labs(title = "Cytokine levels across the menstrual cycle",
+         subtitle = "Coloured by birth control arm. Significance stars: * p<0.05, ** p<0.01, *** p<0.001.",
+         x = "Menstrual phase", y = "Concentration", fill = "Arm") +
+    theme_minimal() +
+    theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+**Answer in plain words:**
+
+1. **Pick one cytokine** (e.g., IL-1a or MIG). Does its concentration go up
+   or down as the cycle progresses? Is that pattern the same in both birth
+   control groups?
+
+2. **Are there any cytokines** where birth control users and non-users seem
+   to have *opposite* trajectories across the cycle?
+
+3. **Look at the stars** (*, **, ***). Which time points show the biggest
+   birth-control differences? Does that tell you something about when in the
+   cycle hormonal effects matter most?
+
+> **1.**
+> **2.**
+> **3.**
+
+---
+
+### Plot 3 — Cytokines across the cycle, by PCOS status
+
+Same cytokines, same time points — but now split by **PCOS** instead of
+birth control.
+
+```{r}
+#| echo: false
+#| fig-width: 12
+#| fig-height: 8
+
+cyto_full |>
+  filter(cytokine %in% c("IL-1a", "IL-6", "TNFa", "MIG", "IP-10", "MIP-3a")) |>
+  ggplot(aes(x = time_point, y = conc, fill = pcos_status)) +
+    geom_boxplot(alpha = 0.6, outlier.colour = "darkred", outlier.size = 0.8,
+                 position = position_dodge(width = 0.8)) +
+    facet_wrap(~ cytokine, scales = "free_y", ncol = 3) +
+    stat_compare_means(method = "wilcox.test", label.x = 1.5,
+                       aes(label = ..p.signif..), size = 3) +
+    labs(title = "Cytokine levels across the menstrual cycle",
+         subtitle = "Coloured by PCOS status. Significance stars: * p<0.05, ** p<0.01.",
+         x = "Menstrual phase", y = "Concentration", fill = "PCOS status") +
+    theme_minimal() +
+    theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+**Answer in plain words:**
+
+1. **Compare this plot to Plot 2.** Do PCOS or birth control seem to have a
+   stronger effect on cytokine trajectories? How can you tell?
+
+2. **Is there a time point** where PCOS and non-PCOS participants diverge
+    the most? What might be happening biologically at that phase?
+
+3. **Why is it tricky** to look at birth control and PCOS separately? Could
+   they be masking each other?
+
+> **1.**
+> **2.**
+> **3.**
+
+---
+
+### Plot 4 — Immune cells across the cycle, by birth control
+
+Now the same idea with **immune cell counts** from flow cytometry.
+
+```{r}
+#| echo: false
+#| fig-width: 12
+#| fig-height: 8
+
+flow_full <- flow |>
+  left_join(sample_ids, by = "sample_id") |>
+  left_join(metadata |> select(pid, pcos_status), by = "pid") |>
+  mutate(time_point = fct_relevel(time_point, "onset", "week_post", "week_prior", "end_bleeding"))
+
+flow_long <- flow_full |>
+  pivot_longer(
+    cols = c(live_cd19_negative, neutrophils, cd45_positive,
+             cd4_t_cells, cd8_t_cells),
+    names_to = "cell_type",
+    values_to = "count"
+  )
+
+ggplot(flow_long, aes(x = time_point, y = count, fill = arm)) +
+    geom_boxplot(alpha = 0.6, outlier.colour = "darkred", outlier.size = 0.8,
+                 position = position_dodge(width = 0.8)) +
+    facet_wrap(~ cell_type, scales = "free_y", ncol = 3) +
+    stat_compare_means(method = "wilcox.test", label.x = 1.5,
+                       aes(label = ..p.signif..), size = 2.5) +
+    labs(title = "Immune cell counts across the menstrual cycle",
+         subtitle = "Coloured by birth control arm. P-values compare arms at each time point.",
+         x = "Menstrual phase", y = "Cell count", fill = "Arm") +
+    theme_minimal() +
+    theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+**Answer in plain words:**
+
+1. **Neutrophils** are first-responder immune cells. Do they follow a
+   pattern across the cycle? Is it different for birth control users?
+
+2. **CD4+ T cells** are "helper" T cells. Do you see any cycle-related
+   changes in their numbers?
+
+3. **Which cell type shows the largest birth control difference?** At which
+   time point?
+
+> **1.**
+> **2.**
+> **3.**
+
+---
+
+### Plot 5 — Immune cells across the cycle, by PCOS
+
+Same immune cells, same time points — now coloured by **PCOS status**.
+
+```{r}
+#| echo: false
+#| fig-width: 12
+#| fig-height: 8
+
+ggplot(flow_long, aes(x = time_point, y = count, fill = pcos_status)) +
+    geom_boxplot(alpha = 0.6, outlier.colour = "darkred", outlier.size = 0.8,
+                 position = position_dodge(width = 0.8)) +
+    facet_wrap(~ cell_type, scales = "free_y", ncol = 3) +
+    stat_compare_means(method = "wilcox.test", label.x = 1.5,
+                       aes(label = ..p.signif..), size = 2.5) +
+    labs(title = "Immune cell counts across the menstrual cycle",
+         subtitle = "Coloured by PCOS status. P-values compare PCOS groups at each time point.",
+         x = "Menstrual phase", y = "Cell count", fill = "PCOS") +
+    theme_minimal() +
+    theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+**Answer in plain words:**
+
+1. **Compare with Plot 4.** Does PCOS or birth control seem to have a
+   stronger influence on immune cell patterns across the cycle?
+
+2. **Look at neutrophils in PCOS vs non-PCOS.** Is there a time point where
+   they diverge?
+
+3. **If you had to tell one story** from all five plots, what would it be?
+   Write one or two sentences that summarise your big-picture takeaway.
+
+> **1.**
+> **2.**
+> **3.**
+
+---
+
+## Part 2 — Build the analysis
+
+Now you'll write the code yourself, step by step.
+
+### Step 1 — Join everything together
+
+```{r}
+# Join luminex → sample_ids → metadata
+cyto_full <- luminex |>
+  left_join(sample_ids, by = "sample_id") |>
+  left_join(metadata |> select(pid, pcos_status), by = "pid") |>
+  mutate(time_point = fct_relevel(time_point,
+                                  "onset", "week_post", "week_prior", "end_bleeding"))
+```
+
+```{r}
+# Join flow → sample_ids → metadata
+flow_full <- flow |>
+  left_join(sample_ids, by = "sample_id") |>
+  left_join(metadata |> select(pid, pcos_status), by = "pid") |>
+  mutate(time_point = fct_relevel(time_point,
+                                  "onset", "week_post", "week_prior", "end_bleeding"))
+```
+
+```{r}
+# Pivot immune cells into long format for faceting
+flow_long <- flow_full |>
+  pivot_longer(
+    cols = c(live_cd19_negative, neutrophils, cd45_positive,
+             cd4_t_cells, cd8_t_cells),
+    names_to = "cell_type",
+    values_to = "count"
+  )
+```
+
+> **Check:** Run `glimpse(cyto_full)` and `glimpse(flow_long)`. You should
+> see `arm`, `pcos_status`, and `time_point` in both.
+
+### Step 2 — Build Table 1
+
+```{r}
+metadata |>
+  select(-pid, -sex) |>
+  tbl_summary(
+    by = arm,
+    statistic = list(age ~ "{mean} ({sd})")
+  ) |>
+  add_p(test = list(age ~ "t.test")) |>
+  add_overall() |>
+  bold_labels() |>
+  modify_header(label ~ "**Characteristic**")
+```
+
+> **Try this:** Change `by = arm` to `by = pcos_status`. How does the story
+> change? Which grouping is more balanced?
+
+### Step 3 — Cytokines across the cycle by birth control
+
+```{r}
+cyto_full |>
+  filter(cytokine %in% c("IL-1a", "IL-6", "TNFa", "MIG", "IP-10", "MIP-3a")) |>
+  ggplot(aes(x = time_point, y = conc, fill = arm)) +
+    geom_boxplot(alpha = 0.6, outlier.colour = "darkred",
+                 position = position_dodge(width = 0.8)) +
+    facet_wrap(~ cytokine, scales = "free_y", ncol = 3) +
+    stat_compare_means(method = "wilcox.test", label.x = 1.5,
+                       aes(label = ..p.signif..), size = 3) +
+    labs(title = "Cytokines across the menstrual cycle",
+         subtitle = "By birth control arm",
+         x = "Menstrual phase", y = "Concentration", fill = "Arm") +
+    theme_minimal() +
+    theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+### Step 4 — Cytokines across the cycle by PCOS
+
+```{r}
+cyto_full |>
+  filter(cytokine %in% c("IL-1a", "IL-6", "TNFa", "MIG", "IP-10", "MIP-3a")) |>
+  ggplot(aes(x = time_point, y = conc, fill = pcos_status)) +
+    geom_boxplot(alpha = 0.6, outlier.colour = "darkred",
+                 position = position_dodge(width = 0.8)) +
+    facet_wrap(~ cytokine, scales = "free_y", ncol = 3) +
+    stat_compare_means(method = "wilcox.test", label.x = 1.5,
+                       aes(label = ..p.signif..), size = 3) +
+    labs(title = "Cytokines across the menstrual cycle",
+         subtitle = "By PCOS status",
+         x = "Menstrual phase", y = "Concentration", fill = "PCOS") +
+    theme_minimal() +
+    theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+### Step 5 — Immune cells across the cycle by birth control
+
+```{r}
+ggplot(flow_long, aes(x = time_point, y = count, fill = arm)) +
+    geom_boxplot(alpha = 0.6, outlier.colour = "darkred",
+                 position = position_dodge(width = 0.8)) +
+    facet_wrap(~ cell_type, scales = "free_y", ncol = 3) +
+    stat_compare_means(method = "wilcox.test", label.x = 1.5,
+                       aes(label = ..p.signif..), size = 2.5) +
+    labs(title = "Immune cells across the menstrual cycle",
+         subtitle = "By birth control arm",
+         x = "Menstrual phase", y = "Cell count", fill = "Arm") +
+    theme_minimal() +
+    theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+### Step 6 — Immune cells across the cycle by PCOS
+
+```{r}
+ggplot(flow_long, aes(x = time_point, y = count, fill = pcos_status)) +
+    geom_boxplot(alpha = 0.6, outlier.colour = "darkred",
+                 position = position_dodge(width = 0.8)) +
+    facet_wrap(~ cell_type, scales = "free_y", ncol = 3) +
+    stat_compare_means(method = "wilcox.test", label.x = 1.5,
+                       aes(label = ..p.signif..), size = 2.5) +
+    labs(title = "Immune cells across the menstrual cycle",
+         subtitle = "By PCOS status",
+         x = "Menstrual phase", y = "Cell count", fill = "PCOS") +
+    theme_minimal() +
+    theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+---
+
+## Part 3 — Reach (optional)
+
+Pick one to explore further.
+
+### A — Per-participant trajectories (paired lines)
+
+The boxplots above show group-level patterns. What if you look at each
+person's change from onset to end_bleeding?
+
+```{r}
+# Change from onset → end_bleeding, per person, by PCOS status
+cyto_change <- cyto_full |>
+  filter(time_point %in% c("onset", "end_bleeding")) |>
+  select(pid, cytokine, conc, time_point, pcos_status, arm) |>
+  pivot_wider(names_from = time_point, values_from = conc) |>
+  mutate(delta = end_bleeding - onset)
+
+ggplot(cyto_change, aes(x = pcos_status, y = delta, fill = pcos_status)) +
+    geom_boxplot(alpha = 0.6, outlier.colour = "darkred") +
+    geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50") +
+    facet_grid(arm ~ cytokine, scales = "free_y") +
+    stat_compare_means(method = "wilcox.test", label.x = 1.3, size = 2.5) +
+    labs(title = "Within-person change in cytokines (onset → end of bleeding)",
+         subtitle = "Rows = birth control arm. Columns = cytokine. Positive = higher at end.",
+         x = "PCOS status", y = "Change (end − onset)") +
+    theme_minimal() +
+    theme(legend.position = "none",
+          axis.text.x = element_text(angle = 20, hjust = 1))
+```
+
+### B — Stratify all four groups at once
+
+Combine birth control and PCOS into a single four-category variable.
+
+```{r}
+cyto_full <- cyto_full |>
+  mutate(pcos_bc = paste(pcos_status, arm, sep = " + "))
+
+# Pick one cytokine and see all four groups across time
+cyto_full |>
+  filter(cytokine == "MIG") |>
+  ggplot(aes(x = time_point, y = conc, fill = pcos_bc)) +
+    geom_boxplot(alpha = 0.6, outlier.colour = "darkred",
+                 position = position_dodge(width = 0.8)) +
+    labs(title = "MIG across the cycle: all four PCOS × birth control groups",
+         x = "Menstrual phase", y = "MIG concentration", fill = "Group") +
+    theme_minimal() +
+    theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+### C — Focus on a single time point
+
+Sometimes a snapshot at one time point is clearer than tracking the whole
+cycle.
+
+```{r}
+# Neutrophils at onset only, by both PCOS and BC
+flow_full |>
+  filter(time_point == "onset") |>
+  ggboxplot(x = "arm", y = "neutrophils", fill = "arm",
+            palette = "jco", add = "jitter") +
+  facet_wrap(~ pcos_status) +
+  stat_compare_means(method = "wilcox.test", label.x = 1.3, size = 4) +
+  labs(title = "Neutrophils at menstruation onset",
+       subtitle = "By birth control, split by PCOS status",
+       x = "Arm", y = "Neutrophil count") +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+---
+
+## Reflection
+
+After you've finished coding, discuss these questions with your group:
+
+1. **What biological question** did your group investigate?
+2. **Which variables defined the groups** you compared?
+3. **Which outcome variables** were most relevant?
+4. **What kind of comparison** made sense — many time points, paired
+   changes, or a single snapshot?
+5. **Which figure** most clearly tells the story? Why?
+6. **What does a p-value mean** in the context of your comparison? What
+   does it *not* tell you?
+7. **What surprised you** in the results?
+8. **What's one limitation** of this analysis?
+9. **If you had another week**, what would you do next?

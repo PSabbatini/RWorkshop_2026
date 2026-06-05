@@ -1,0 +1,236 @@
+---
+title: "Data Dictionary — Group B (Menstruation Study)"
+subtitle: "Intro to R for Data Science with LLMs"
+format:
+  html:
+    toc: true
+    code-fold: true
+    embed-resources: true
+editor: source
+---
+
+## Overview
+
+This document reads every CSV file in `data/group_b_menstruation/` and
+explains what each one represents, row‑by‑row and column‑by‑column.
+
+> **What this study is about:**\
+> Researchers followed participants across their menstrual cycle to see how
+> the vaginal microbiome and immune environment change during menstruation.
+> Some use hormonal birth control, others do not.
+
+```{r setup, message=FALSE, warning=FALSE}
+library(tidyverse)
+library(knitr)
+```
+
+---
+
+## 00_sample_ids_period.csv
+
+**What one row represents:** A single sample collected from a participant at
+one menstrual time point.
+
+```{r sample_ids}
+sample_ids <- read_csv("../../data/group_b_menstruation/00_sample_ids_period.csv")
+glimpse(sample_ids)
+```
+
+| Column | Meaning |
+|---|---|
+| `pid` | Participant ID. Links to the metadata file. |
+| `time_point` | Menstrual phase: `onset`, `week_post`, `week_prior`, or `end_bleeding`. |
+| `arm` | Birth control status: `birth_control` or `no_birth_control`. |
+| `sample_id` | Unique sample ID. Links to Luminex and flow cytometry files. |
+
+---
+
+## 01_participant_metadata_period.csv
+
+**What one row represents:** One participant's demographic and health
+information.
+
+```{r metadata}
+metadata <- read_csv("../../data/group_b_menstruation/01_participant_metadata_period.csv")
+glimpse(metadata)
+```
+
+| Column | Meaning |
+|---|---|
+| `pid` | Participant ID. |
+| `arm` | Birth control status: `birth_control` or `no_birth_control`. |
+| `age` | Age in years (range 26 – 41, mean ~31.4). |
+| `pcos_status` | PCOS status: `no disease` or `pcos`. |
+| `period_product` | Menstrual product used: `tampon`, `menstrual_cup`, or `pad`. |
+| `sex` | All participants are female. |
+
+---
+
+## 02_luminex_period.csv
+
+**What one row represents:** A single cytokine measurement for one sample.
+Long format — each sample appears once per cytokine measured.
+
+```{r luminex}
+luminex <- read_csv("../../data/group_b_menstruation/02_luminex_period.csv")
+glimpse(luminex)
+```
+
+| Column | Meaning |
+|---|---|
+| `sample_id` | Unique sample ID. Links to `00_sample_ids_period.csv`. |
+| `cytokine` | Name of the cytokine (8 measured: IL-1a, IL-1b, IL-6, TNFa, MIG, etc.). |
+| `conc` | Concentration of that cytokine. |
+| `limits` | Censoring status: `not_censored`, `below_detection_limit`, or `above_detect_limit`. |
+
+---
+
+## 03_flow_cytometry_period.csv
+
+**What one row represents:** Immune cell counts from one sample, obtained
+via flow cytometry.
+
+```{r flow}
+flow <- read_csv("../../data/group_b_menstruation/03_flow_cytometry_period.csv")
+glimpse(flow)
+```
+
+| Column | Meaning |
+|---|---|
+| `sample_id` | Unique sample ID. Links to `00_sample_ids_period.csv`. |
+| `live_cd19_negative` | Total live cells after removing CD19+ B cells. |
+| `cd45_negative` | Cells that are CD45− (non‑immune / stromal cells). |
+| `cd45_positive` | Cells that are CD45+ (immune / leukocytes). |
+| `neutrophils` | Number of neutrophils (a type of innate immune cell). |
+| `non_neutrophils` | CD45+ cells that are not neutrophils. |
+| `cd3_negative` | CD45+ cells that are CD3− (non‑T cells). |
+| `cd3_positive` | CD45+ cells that are CD3+ (T cells). |
+| `cd4_t_cells` | CD4+ helper T cells (subset of CD3+). |
+| `cd8_t_cells` | CD8+ cytotoxic T cells (subset of CD3+). |
+
+---
+
+## Boxplot explorations
+
+Let's visualise the data with boxplots to compare groups across all four
+files. Each boxplot shows the median (middle line), the interquartile range
+(box = middle 50% of data), and whiskers (span to data extremes).
+
+### Age by birth control and PCOS status
+
+```{r boxplot-age}
+meta <- read_csv("../../data/group_b_menstruation/01_participant_metadata_period.csv", show_col_types = FALSE)
+
+# meta already has arm, age, and pcos_status — no join needed
+ggplot(meta, aes(x = arm, y = age, fill = arm)) +
+  geom_boxplot(alpha = 0.6, outlier.colour = "darkred") +
+  geom_jitter(width = 0.15, alpha = 0.5) +
+  facet_wrap(vars(pcos_status)) +
+  labs(title = "Age by birth control arm & PCOS status",
+       x = "Birth control", y = "Age (years)") +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+### Cytokine concentrations by menstrual time point
+
+```{r boxplot-cytokines}
+luminex <- read_csv("../../data/group_b_menstruation/02_luminex_period.csv", show_col_types = FALSE)
+ids <- read_csv("../../data/group_b_menstruation/00_sample_ids_period.csv", show_col_types = FALSE)
+
+# Join cytokines with time_point
+lum_wide <- luminex |>
+  left_join(ids, by = "sample_id")
+
+ggplot(lum_wide, aes(x = time_point, y = conc, fill = time_point)) +
+  geom_boxplot(alpha = 0.6, outlier.colour = "darkred", outlier.size = 0.8) +
+  facet_wrap(vars(cytokine), scales = "free_y", ncol = 4) +
+  labs(title = "Cytokine concentrations across menstrual phases",
+       x = "Time point", y = "Concentration") +
+  theme_minimal() +
+  theme(legend.position = "none",
+        axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+### Immune cell counts by menstrual time point
+
+```{r boxplot-flow}
+flow <- read_csv("../../data/group_b_menstruation/03_flow_cytometry_period.csv", show_col_types = FALSE)
+ids <- read_csv("../../data/group_b_menstruation/00_sample_ids_period.csv", show_col_types = FALSE)
+
+# Join flow data with time_point, then pivot cell types into long format
+flow_long <- flow |>
+  left_join(ids, by = "sample_id") |>
+  pivot_longer(
+    cols = c(live_cd19_negative, cd45_negative, cd45_positive,
+             neutrophils, non_neutrophils, cd3_negative,
+             cd3_positive, cd4_t_cells, cd8_t_cells),
+    names_to = "cell_type",
+    values_to = "count"
+  )
+
+ggplot(flow_long, aes(x = time_point, y = count, fill = time_point)) +
+  geom_boxplot(alpha = 0.6, outlier.colour = "darkred", outlier.size = 0.8) +
+  facet_wrap(vars(cell_type), scales = "free_y", ncol = 3) +
+  labs(title = "Immune cell counts across menstrual phases",
+       x = "Time point", y = "Cell count") +
+  theme_minimal() +
+  theme(legend.position = "none",
+        axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+### Cell counts by birth control arm
+
+```{r boxplot-flow-arm}
+ggplot(flow_long, aes(x = arm, y = count, fill = arm)) +
+  geom_boxplot(alpha = 0.6, outlier.colour = "darkred", outlier.size = 0.8) +
+  facet_wrap(vars(cell_type), scales = "free_y", ncol = 3) +
+  labs(title = "Immune cell counts by birth control arm",
+       x = "Arm", y = "Cell count") +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+---
+
+## Summary table
+
+```{r summary-table}
+library(knitr)
+
+paths <- c(
+  "00_sample_ids_period.csv",
+  "01_participant_metadata_period.csv",
+  "02_luminex_period.csv",
+  "03_flow_cytometry_period.csv"
+)
+
+base <- "../../data/group_b_menstruation"
+
+map_dfr(paths, ~ {
+  d <- read_csv(file.path(base, .), show_col_types = FALSE)
+  
+  # Describe each column in the file
+  col_desc <- map_chr(names(d), function(col) {
+    vals <- d[[col]]
+    if (is.numeric(vals)) {
+      paste0("numeric, range [", format(min(vals, na.rm = TRUE), scientific = FALSE),
+             " – ", format(max(vals, na.rm = TRUE), scientific = FALSE),
+             "], mean = ", round(mean(vals, na.rm = TRUE), 2))
+    } else {
+      u <- n_distinct(vals, na.rm = TRUE)
+      paste0(u, " unique (e.g. ",
+             paste(head(unique(vals), 3), collapse = ", "),
+             if_else(u > 3, ", ...", ""), ")")
+    }
+  })
+  
+  tibble(
+    File = .x,
+    Rows = nrow(d),
+    Columns = ncol(d),
+    Description = paste(names(d), col_desc, sep = ":  ", collapse = " | ")
+  )
+}) |>
+  kable()
+```

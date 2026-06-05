@@ -1,0 +1,36 @@
+/* ── Session 2 — make figures big, keep text compact ── */
+
+/* Shrink question / answer text */
+details, blockquote, p strong + br + p {
+  font-size: 0.85rem;
+}
+
+/* Shrink the "Answer in plain words" intro lines */
+p:has(> strong:contains("Answer")),
+p:has(> strong:contains("Pick")),
+p:has(> strong:contains("Are there")),
+p:has(> strong:contains("Look at the")),
+p:has(> strong:contains("Which")),
+p:has(> strong:contains("Compare")),
+p:has(> strong:contains("Is there")),
+p:has(> strong:contains("Why is it")),
+p:has(> strong:contains("Neutrophils")),
+p:has(> strong:contains("CD4")),
+p:has(> strong:contains("If you had to tell")) {
+  font-size: 0.85rem;
+}
+
+/* Make editable answer boxes smaller */
+blockquote {
+  font-size: 0.8rem;
+  padding: 0.5rem 1rem;
+  background: #f8f9fa;
+}
+
+/* Reduce heading sizes for sub-sections */
+h3 {
+  font-size: 1.1rem;
+}
+h4 {
+  font-size: 0.95rem;
+}

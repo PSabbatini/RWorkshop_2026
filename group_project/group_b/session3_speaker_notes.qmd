@@ -1,0 +1,201 @@
+---
+title: "Speaker Notes — Group B: The Vaginal Immune Environment Across the Menstrual Cycle"
+format:
+  html:
+    embed-resources: true
+editor: source
+execute:
+  warning: false
+  message: false
+---
+
+> **Research question:** How do immune cell populations and inflammatory
+> cytokines change across the menstrual cycle, and are these patterns
+> affected by hormonal birth control and/or PCOS status?
+
+
+## Slide 1 — Our Research Question
+
+Our research question was: How do immune cell populations and inflammatory
+cytokines change across the menstrual cycle, and are these patterns affected
+by hormonal birth control and/or PCOS status? The dataset comes from a
+study of 27 participants who provided samples at four time points across
+their menstrual cycle: at the onset of menstruation, one week post-onset,
+one week prior to the next menses, and at the end of bleeding. We had
+access to cytokine concentration data from a Luminex assay covering eight
+different inflammatory mediators, as well as immune cell counts from flow
+cytometry covering nine cell types including neutrophils, T cell subsets,
+and total leukocytes. This gives us a rich picture of the vaginal immune
+environment across the cycle, and lets us ask how hormonal birth control
+and PCOS — two common hormonal modifiers — may shift these patterns.
+
+
+## Slide 2 — Table 1: Who Are the Participants?
+
+Before we dive into the immune data, we wanted to understand our study
+population. The Table 1 shows participant demographics split by birth
+control arm. We had 15 participants on hormonal birth control and 12 not
+using birth control. Age was well balanced between the two groups, with a
+mean of around 31 years in both arms, and the p-value for age was around
+0.6, confirming no significant difference. PCOS status was also fairly
+evenly distributed: of the 14 participants with PCOS, roughly half were in
+each birth control arm, and similarly for the 13 without PCOS. This balance
+is helpful because it means that when we compare birth control groups, we
+are not simply comparing PCOS versus non-PCOS by accident. The period
+products used were mostly tampons across both groups, with a few
+menstrual cup and pad users. Overall, the two groups look quite comparable
+demographically, which gives us a clean starting point for comparing immune
+outcomes.
+
+
+## Slide 3 — Cytokines Across the Cycle, by Birth Control
+
+This slide shows a six-panel figure of inflammatory cytokine concentrations
+across the four menstrual phases, with boxplots coloured by birth control
+arm. The cytokines we focused on were IL-1a, IL-6, TNFa, MIG, IP-10, and
+MIP-3a. Overall, the strongest and most consistent birth control
+differences appeared in MIG and IP-10. MIG, which is a chemoattractant that
+recruits immune cells to sites of inflammation, was markedly higher in
+birth control users across all time points, with the largest gap at the
+onset of menstruation. IP-10 showed a similar pattern but with the biggest
+difference at the week_post time point. IL-1a and IL-6, by contrast, showed
+relatively little separation between the two groups at any phase. TNFa and
+MIP-3a showed intermittent differences that were not consistent across the
+cycle. The take-home message here is that birth control appears to elevate
+certain chemokines, particularly MIG and IP-10, suggesting a heightened
+inflammatory signalling environment in birth control users that persists
+across the cycle.
+
+
+## Slide 4 — Cytokines Across the Cycle, by PCOS
+
+This slide shows the same six cytokines and the same four time points, but
+now the boxplots are coloured by PCOS status rather than birth control.
+Compared to the birth control comparison, the PCOS-related differences were
+more subtle. TNFa showed the most noticeable separation, with PCOS
+participants having higher concentrations at onset and week_post, but this
+difference diminished by week_prior and end_bleeding. MIP-3a also showed a
+similar pattern — higher in PCOS at onset — but was not consistent across
+time points. The other cytokines — IL-1a, IL-6, MIG, and IP-10 — looked
+very similar between PCOS and non-PCOS groups across all four phases. The
+p-values were generally non-significant, with only a few isolated time
+points reaching p < 0.05. The take-home message is that PCOS status alone
+does not appear to dramatically alter cytokine profiles across the cycle,
+at least in this small sample. If PCOS does affect the vaginal immune
+environment, the effect is smaller than that of birth control, or it may
+only appear in specific cytokines at specific phases.
+
+
+## Slide 5 — Immune Cells Across the Cycle, by Birth Control
+
+Moving from soluble cytokines to actual cell counts from flow cytometry,
+this slide shows immune cell populations across the cycle coloured by birth
+control arm. The panels include total live CD19-negative cells, neutrophils,
+CD45-positive immune cells, CD4+ helper T cells, and CD8+ cytotoxic T
+cells. The most striking pattern was in neutrophils and total CD45-positive
+cells. Birth control users had consistently higher counts of both at the
+onset and week_post time points, with the difference narrowing by week
+prior and end of bleeding. This aligns with the cytokine data showing
+elevated MIG and IP-10 — both of which recruit neutrophils and other immune
+cells. CD4+ T cells showed an interesting pattern in both groups: a mid
+cycle dip at week_post and week_prior, with recovery at end_bleeding. This
+may reflect normal hormonal cycling, where CD4+ T cell trafficking changes
+with oestrogen and progesterone levels. CD8+ T cell counts were relatively
+stable across time points with only modest birth control differences. The
+take-home message is that birth control is associated with higher
+neutrophil and total leukocyte counts, especially at the onset of
+menstruation, suggesting a more inflammatory innate immune environment.
+
+
+## Slide 6 — Immune Cells Across the Cycle, by PCOS
+
+This slide shows the same immune cell panels but coloured by PCOS status.
+The PCOS-related patterns were quite different from the birth control
+patterns. Neutrophils were consistently higher in PCOS participants across
+all four time points, not just at onset. This is interesting because it
+suggests a chronic low-grade elevation in innate immune cells in PCOS,
+rather than a phase-specific spike. CD8+ T cells showed a different
+trajectory between groups: in non-PCOS participants, CD8+ counts declined
+from onset through the cycle, while in PCOS participants they remained
+elevated through to end_bleeding. This could reflect differences in immune
+regulation or resolution of inflammation. CD4+ T cells and total
+CD45-positive cells showed smaller differences between PCOS groups. The
+take-home message here complements the birth control findings: while birth
+control seems to amplify the acute inflammatory response at specific phases,
+PCOS appears to be associated with a more consistently elevated innate
+immune baseline, particularly in the neutrophil compartment, across the
+entire cycle.
+
+
+## Slide 7 — Our Best Figure
+
+This figure is the one we think tells the clearest story from our analysis.
+It shows neutrophil counts at menstruation onset only, with birth control
+on the x-axis and the plot split into two panels by PCOS status. By
+isolating a single cell type at a single time point, we remove the
+complexity of the multi-panel figures and make the comparison
+straightforward. What stands out is that birth control users have higher
+neutrophil counts at onset regardless of PCOS status. In the non-PCOS panel,
+the birth control effect is large and significant. In the PCOS panel, the
+same pattern holds — BC users still have higher neutrophils — though the
+absolute level in PCOS non-BC users is also elevated, consistent with the
+chronic elevation we saw in the previous slide. The take-home message is
+that at menstruation onset, birth control is associated with a pronounced
+increase in neutrophils — the first responders of the immune system. This
+effect is visible in both PCOS and non-PCOS participants, but the baseline
+may already be higher in PCOS.
+
+
+## Slide 8 — Limitations
+
+We want to be transparent about the limitations of this analysis. First,
+our sample size is small — 27 participants — which means we cannot
+generalise these findings broadly. Some of the patterns we observed may be
+driven by individual outliers rather than true population differences.
+Second, we conducted many statistical comparisons across multiple cytokines,
+cell types, time points, and grouping variables. This multiple testing
+problem means that some of the p-values below 0.05 are expected to occur by
+chance alone. We did not apply a correction like Bonferroni or false
+discovery rate, so some of the "significant" results may be false positives.
+Third, this is an observational study. We can see associations between
+birth control and immune patterns, but we cannot conclude that birth
+control causes these changes. There may be unmeasured confounding factors.
+Fourth, PCOS and birth control are clinically linked — birth control is
+often prescribed to manage PCOS symptoms — so disentangling the effects of
+the two is challenging. Some participants with PCOS may be on birth control
+specifically because of their PCOS, introducing selection bias. These
+limitations mean our findings should be treated as hypothesis-generating,
+not conclusive.
+
+
+## Slide 9 — Next Steps
+
+If we had another week with this data, there are several things we would do.
+First, we would fit linear models to look at the effects of birth control
+and PCOS simultaneously while controlling for age. This would let us
+estimate the independent contribution of each factor and test for an
+interaction between them. Second, we would apply a multiple testing
+correction — either Bonferroni or false discovery rate — to our p-values,
+so we can be more confident that the significant results are real. Third,
+we would perform a within-person analysis, tracking how each participant's
+cytokine levels change from onset to end_bleeding. This controls for
+person-to-person variation and can reveal patterns that are invisible in
+cross-sectional group comparisons. Fourth, we would compare our findings
+with the instructional dataset from the workshop, which comes from a larger
+independent study. If the same patterns appear there, we would have more
+confidence that they are real biological phenomena rather than artifacts of
+this particular small dataset.
+
+
+## Slide 10 — Thank You
+
+To wrap up, our analysis suggests that both birth control and PCOS shape
+the vaginal immune environment across the menstrual cycle, but in different
+ways. Birth control appears to amplify the acute inflammatory response at
+key phases — particularly onset — elevating both signalling cytokines like
+MIG and IP-10 and innate immune cells like neutrophils. PCOS, on the other
+hand, is associated with a more chronic, baseline elevation in neutrophils
+that persists across all time points. Neither factor tells the whole story
+alone — looking at both together gives a richer picture. We invite
+questions and discussion. All of our code is available in the Session 2
+notebook for anyone who wants to reproduce or extend the analysis.
